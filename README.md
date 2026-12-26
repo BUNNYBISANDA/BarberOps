@@ -1,36 +1,89 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+![BarberOps — Engineered Chaos project 05](docs/portfolio/cover.svg)
 
-## Getting Started
+# BarberOps
 
-First, run the development server:
+**Selected work / 05**
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+A role-based barbershop operations application for appointment scheduling, queue management and payment processing.
+
+[Data model](prisma/schema.prisma) · [Server actions](lib/actions)
+
+## Problem
+
+Coordinate customers, barbers and administrators around the same booking state and service availability.
+
+## Application
+
+![BarberOps sign-in screen](docs/portfolio/application.png)
+
+*Local login screen. Booking and staff screens require local accounts and database configuration.*
+
+## Key features
+
+- Customer booking and appointment history
+- Barber dashboard, queue and schedules
+- Admin service, barber and reporting pages
+- Stripe Checkout and webhook handling
+
+## Architecture
+
+```mermaid
+flowchart LR
+  C[Customer] --> W[Next.js App Router]
+  B[Barber] --> W
+  A[Administrator] --> W
+  W --> G[Session and role guards]
+  G --> D[Server actions]
+  D --> P[(PostgreSQL via Prisma)]
+  W --> S[Stripe Checkout]
+  S --> H[Webhook route]
+  H --> P
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Technical stack
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Next.js, React, TypeScript, Prisma, PostgreSQL, Stripe, bcryptjs, jose.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Engineering decisions
 
-## Learn More
+Booking and payment creation share a transaction. PostgreSQL overlap constraints reject collisions, including concurrent bookings. Role guards enforce access to server actions.
 
-To learn more about Next.js, take a look at the following resources:
+## Getting started
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Node.js 22+, npm, PostgreSQL. Configure Stripe test mode for payment testing.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+npm ci
+npx prisma generate
+npx prisma migrate deploy
+npm run dev
+```
 
-## Deploy on Vercel
+## Environment configuration
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Create .env in the repository root. Use local PostgreSQL and Stripe test credentials.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```dotenv
+DATABASE_URL=postgresql://<role>:<password>@localhost:5432/barberops
+AUTH_SECRET=<generated-secret>
+STRIPE_SECRET_KEY=<test-secret-key>
+STRIPE_WEBHOOK_SECRET=<test-webhook-secret>
+NEXT_PUBLIC_SITE_URL=http://localhost:3000
+```
+
+## Testing and verification
+
+Run the checks from the application directory with local development configuration.
+
+```bash
+npm run lint
+npm run build
+```
+
+## Status and limitations
+
+Development application. No automated test script is declared; manually test role boundaries, overlapping bookings, queue transitions and Stripe test webhooks. Administrator provisioning requires an authorized database setup. No public demo verified.
+
+---
+
+[Bisanda Jayathilaka](https://github.com/BUNNYBISANDA) · Engineered Chaos
